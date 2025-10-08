@@ -1,0 +1,122 @@
+import java.sql.*;
+import java.util.*;
+
+public class Main {
+
+    // Database connection details
+    static final String URL = "jdbc:mysql://localhost:3306/testdb"; // replace with your DB name
+    static final String USER = "root";  // replace with your username
+    static final String PASS = "root";  // replace with your password
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        while (true) {
+            System.out.println("\n==== Student Management System ====");
+            System.out.println("1. Add Student");
+            System.out.println("2. View Students");
+            System.out.println("3. Update Student");
+            System.out.println("4. Delete Student");
+            System.out.println("5. Exit");
+            System.out.print("Enter your choice: ");
+            int choice = sc.nextInt();
+
+            switch (choice) {
+                case 1 -> addStudent();
+                case 2 -> viewStudents();
+                case 3 -> updateStudent();
+                case 4 -> deleteStudent();
+                case 5 -> {
+                    System.out.println("Exiting...");
+                    sc.close();
+                    return;
+                }
+                default -> System.out.println("Invalid choice!");
+            }
+        }
+    }
+
+    // CREATE
+    static void addStudent() {
+        try (Connection con = DriverManager.getConnection(URL, USER, PASS);
+             Scanner sc = new Scanner(System.in)) {
+            System.out.print("Enter Student ID: ");
+            int id = sc.nextInt();
+            sc.nextLine();
+            System.out.print("Enter Student Name: ");
+            String name = sc.nextLine();
+            System.out.print("Enter Student Age: ");
+            int age = sc.nextInt();
+
+            String sql = "INSERT INTO students (id, name, age) VALUES (?, ?, ?)";
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, id);
+            ps.setString(2, name);
+            ps.setInt(3, age);
+
+            ps.executeUpdate();
+            System.out.println("✅ Student added successfully!");
+        } catch (Exception e) {
+            System.out.println("❌ Error: " + e.getMessage());
+        }
+    }
+
+    // READ
+    static void viewStudents() {
+        try (Connection con = DriverManager.getConnection(URL, USER, PASS);
+             Statement st = con.createStatement()) {
+            ResultSet rs = st.executeQuery("SELECT * FROM students");
+            System.out.println("\nID\tName\tAge");
+            System.out.println("--------------------");
+            while (rs.next()) {
+                System.out.println(rs.getInt("id") + "\t" + rs.getString("name") + "\t" + rs.getInt("age"));
+            }
+        } catch (Exception e) {
+            System.out.println("❌ Error: " + e.getMessage());
+        }
+    }
+
+    // UPDATE
+    static void updateStudent() {
+        try (Connection con = DriverManager.getConnection(URL, USER, PASS);
+             Scanner sc = new Scanner(System.in)) {
+            System.out.print("Enter Student ID to update: ");
+            int id = sc.nextInt();
+            sc.nextLine();
+            System.out.print("Enter new name: ");
+            String name = sc.nextLine();
+            System.out.print("Enter new age: ");
+            int age = sc.nextInt();
+
+            String sql = "UPDATE students SET name=?, age=? WHERE id=?";
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setString(1, name);
+            ps.setInt(2, age);
+            ps.setInt(3, id);
+
+            int rows = ps.executeUpdate();
+            if (rows > 0) System.out.println("✅ Student updated successfully!");
+            else System.out.println("⚠️ Student not found!");
+        } catch (Exception e) {
+            System.out.println("❌ Error: " + e.getMessage());
+        }
+    }
+
+    // DELETE
+    static void deleteStudent() {
+        try (Connection con = DriverManager.getConnection(URL, USER, PASS);
+             Scanner sc = new Scanner(System.in)) {
+            System.out.print("Enter Student ID to delete: ");
+            int id = sc.nextInt();
+
+            String sql = "DELETE FROM students WHERE id=?";
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, id);
+
+            int rows = ps.executeUpdate();
+            if (rows > 0) System.out.println("✅ Student deleted successfully!");
+            else System.out.println("⚠️ Student not found!");
+        } catch (Exception e) {
+            System.out.println("❌ Error: " + e.getMessage());
+        }
+    }
+}
